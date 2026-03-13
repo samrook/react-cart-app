@@ -18,7 +18,7 @@ export function CartItem({ product, quantity, onQuantityChange }: CartItemProps)
 
       <div className="flex-1">
         <h3 className="font-semibold text-sm">{product.title}</h3>
-        <p className="text-blue-600 font-bold">${product.price.toFixed(2)}</p>
+        <p className="text-blue-600 font-bold">£{product.price.toFixed(2)}</p>
       </div>
 
       <div className="flex items-center gap-2">

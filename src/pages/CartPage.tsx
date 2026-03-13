@@ -5,10 +5,9 @@ import { useCartContext } from '../providers';
 function CartPage(): JSX.Element {
   const { state, dispatch } = useCartContext();
 
-  // Local state for quantity changes (simpler approach without context)
-  const [localQuantities, setLocalQuantities] = useState<Record<string, number>>({});
+  console.log("cart: ", {state})
 
-  // Handle quantity change for local cart display
+  // Handle quantity change using context dispatch
   const handleQuantityChange = (productId: string, newQuantity: number) => {
     if (newQuantity < 1) {
       dispatch({ type: 'REMOVE_ITEM', payload: { productId } });
@@ -42,7 +41,7 @@ function CartPage(): JSX.Element {
               <CartItem
                 key={item.id}
                 product={item.product}
-                quantity={localQuantities[item.id] || 1}
+                quantity={item.quantity}
                 onQuantityChange={handleQuantityChange}
               />
             ))}

@@ -1,6 +1,7 @@
 import { useState, useEffect, type JSX } from 'react';
 import { useParams } from 'react-router-dom';
 import type { Product } from '../types';
+import { useCartContext } from '../providers';
 
 interface FetchResult {
   product: Product | null;
@@ -9,6 +10,7 @@ interface FetchResult {
 }
 
 function ProductDetailsPage(): JSX.Element {
+  const { dispatch } = useCartContext();
   const { id } = useParams();
   const [data, setData] = useState<FetchResult>({
     product: null,
@@ -25,12 +27,12 @@ function ProductDetailsPage(): JSX.Element {
         });
         const response = await fetch(`https://fakestoreapi.com/products/${id}`);
         if (!response.ok) throw new Error('Failed to fetch product');
-        const result = await response.json();
+        const result: Product = await response.json() as Product;
         setData({
           ...data,
           product: result,
           loading: false,
-        })
+        });
       } catch (error) {
         setData({
           ...data,
@@ -102,6 +104,18 @@ function ProductDetailsPage(): JSX.Element {
             <h2 className="text-lg font-semibold mb-2">Category</h2>
             <p className="text-gray-700">{data.product.category}</p>
           </div>
+
+          <button
+            onClick={() => dispatch({ type: 'ADD_ITEM', payload: { product: data.product as Product, quantity: 1 } })}
+            className="mt-6 px-6 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors flex items-center gap-2"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.32a1 1 0 0 0 2 .02V11z"></path>
+            </svg>
+            Add to Cart
+          </button>
         </div>
       </div>
     </div>

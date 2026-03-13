@@ -1,5 +1,5 @@
 import { createContext, useContext, useReducer, type JSX } from 'react';
-import type { CartItem } from '../types';
+import type { CartItem, Product } from '../types';
 
 export interface CartState {
   items: CartItem[];
@@ -7,10 +7,15 @@ export interface CartState {
   totalPrice: number;
 }
 
+export type CartAction =
+  | { type: 'ADD_ITEM'; payload: { product: Product; quantity: number } }
+  | { type: 'REMOVE_ITEM'; payload: { productId: string } }
+  | { type: 'UPDATE_QUANTITY'; payload: { productId: string; newQuantity: number } };
+
 const CartContext = createContext<{
   state: CartState;
-  dispatch: React.Dispatch<any>;
-}>({} as any);
+  dispatch: React.Dispatch<CartAction>;
+} | null>(null);
 
 export function useCartContext() {
   const context = useContext(CartContext);
@@ -20,28 +25,30 @@ export function useCartContext() {
   return context;
 }
 
-export type CartAction =
-  | { type: 'ADD_ITEM'; payload: { productId: string; quantity: number } }
-  | { type: 'REMOVE_ITEM'; payload: { productId: string } }
-  | { type: 'UPDATE_QUANTITY'; payload: { productId: string; newQuantity: number } };
-
 function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case 'ADD_ITEM': {
-      const product = state.items.find((p) => p.id === action.payload.productId);
-      if (product) {
+      const existingItem = state.items.find((p) => p.product.id === action.payload.product.id);
+      
+      if (existingItem) {
         return {
           ...state,
           items: state.items.map((p) =>
-            p.id === action.payload.productId
+            p.product.id === action.payload.product.id
               ? { ...p, quantity: p.quantity + action.payload.quantity }
               : p
           ),
           totalItems: state.totalItems + action.payload.quantity,
-          totalPrice: state.totalPrice + action.payload.quantity * product.product.price,
+          totalPrice: state.totalPrice + action.payload.quantity * action.payload.product.price,
         };
       }
-      return state;
+      
+      return {
+        ...state,
+        items: [...state.items, { id: action.payload.product.id, product: action.payload.product, quantity: action.payload.quantity }],
+        totalItems: state.totalItems + action.payload.quantity,
+        totalPrice: state.totalPrice + action.payload.quantity * action.payload.product.price,
+      };
     }
 
     case 'REMOVE_ITEM': {
