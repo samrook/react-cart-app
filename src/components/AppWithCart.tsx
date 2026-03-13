@@ -1,11 +1,10 @@
-import { BrowserRouter as Router, Routes, Route, Link, useParams, redirect } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import { useCartContext } from '../providers';
 import { CartPage, ProductDetailsPage, ProductListPage } from '../pages';
 import '../App.css';
 
 export function AppWithCart() {
   const { state: cartState } = useCartContext();
-  const { id } = useParams();
 
   return (
     <Router>

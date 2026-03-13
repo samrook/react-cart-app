@@ -1,13 +1,10 @@
-import { useState, type JSX } from 'react';
+import { type JSX } from 'react';
 import { CartItem } from '../components';
 import { useCartContext } from '../providers';
 
 function CartPage(): JSX.Element {
   const { state, dispatch } = useCartContext();
 
-  console.log("cart: ", {state})
-
-  // Handle quantity change using context dispatch
   const handleQuantityChange = (productId: string, newQuantity: number) => {
     if (newQuantity < 1) {
       dispatch({ type: 'REMOVE_ITEM', payload: { productId } });

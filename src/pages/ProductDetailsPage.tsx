@@ -7,7 +7,7 @@ import type { Product } from '../types';
 function ProductDetailsPage(): JSX.Element {
   const { dispatch } = useCartContext();
   const { id } = useParams();
-  const { data: product, loading, error } = useFakeStoreApi<Product>(`/product/${id}`);
+  const { data: product, loading, error } = useFakeStoreApi<Product>(`/products/${id}`);
 
   if (loading) {
     return (
