@@ -1,51 +1,15 @@
-import { useState, useEffect, type JSX } from 'react';
 import { useParams } from 'react-router-dom';
-import type { Product } from '../types';
 import { useCartContext } from '../providers';
-
-interface FetchResult {
-  product: Product | null;
-  loading: boolean;
-  error: string | null;
-}
+import { useFakeStoreApi } from '../hooks';
+import type { JSX } from 'react';
+import type { Product } from '../types';
 
 function ProductDetailsPage(): JSX.Element {
   const { dispatch } = useCartContext();
   const { id } = useParams();
-  const [data, setData] = useState<FetchResult>({
-    product: null,
-    loading: false,
-    error: null,
-  });
+  const { data: product, loading, error } = useFakeStoreApi<Product>(`/product/${id}`);
 
-  useEffect(() => {
-    const fetchProduct = async () => {
-      try {
-        setData({
-          ...data,
-          loading: true,
-        });
-        const response = await fetch(`https://fakestoreapi.com/products/${id}`);
-        if (!response.ok) throw new Error('Failed to fetch product');
-        const result: Product = await response.json() as Product;
-        setData({
-          ...data,
-          product: result,
-          loading: false,
-        });
-      } catch (error) {
-        setData({
-          ...data,
-          loading: false,
-          error: error instanceof Error ? error.message : 'An error occurred',
-        });
-      }
-    };
-
-    fetchProduct();
-  }, [id]);
-
-  if (data.loading) {
+  if (loading) {
     return (
       <div className="flex justify-center items-center py-12">
         <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-500 border-t-transparent"></div>
@@ -53,15 +17,15 @@ function ProductDetailsPage(): JSX.Element {
     );
   }
 
-  if (data.error) {
+  if (error) {
     return (
       <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-8">
-        <p className="text-red-600">{data.error}</p>
+        <p className="text-red-600">{error}</p>
       </div>
     );
   }
 
-  if (!data.product) {
+  if (!product) {
     return (
       <div className="container mx-auto px-4 py-8 text-center">
         <h1 className="text-3xl font-bold mb-4">Product not found</h1>
@@ -85,28 +49,28 @@ function ProductDetailsPage(): JSX.Element {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div className="flex justify-center">
           <img
-            src={data.product.image}
-            alt={data.product.title}
+            src={product.image}
+            alt={product.title}
             className="w-full max-w-sm rounded-lg shadow-md"
           />
         </div>
 
         <div className="flex flex-col justify-center">
-          <h1 className="text-3xl font-bold mb-2">{data.product.title}</h1>
-          <p className="text-2xl text-blue-600 mb-4">£{data.product.price.toFixed(2)}</p>
+          <h1 className="text-3xl font-bold mb-2">{product.title}</h1>
+          <p className="text-2xl text-blue-600 mb-4">£{product.price.toFixed(2)}</p>
 
           <div className="mb-6">
             <h2 className="text-lg font-semibold mb-2">Description</h2>
-            <p className="text-gray-700">{data.product.description}</p>
+            <p className="text-gray-700">{product.description}</p>
           </div>
 
           <div className="mb-6">
             <h2 className="text-lg font-semibold mb-2">Category</h2>
-            <p className="text-gray-700">{data.product.category}</p>
+            <p className="text-gray-700">{product.category}</p>
           </div>
 
           <button
-            onClick={() => dispatch({ type: 'ADD_ITEM', payload: { product: data.product as Product, quantity: 1 } })}
+            onClick={() => dispatch({ type: 'ADD_ITEM', payload: { product, quantity: 1 } })}
             className="mt-6 px-6 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors flex items-center gap-2"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
