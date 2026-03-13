@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type JSX } from 'react';
 import ProductCard from '../components/ProductCard';
 import type { Product } from '../types';
 
@@ -18,17 +18,21 @@ function ProductListPage(): JSX.Element {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
+        setData({
+          ...data,
+          loading: true,
+        })
         const response = await fetch('https://fakestoreapi.com/products');
         if (!response.ok) throw new Error('Failed to fetch products');
         const result = await response.json();
         setData({
+          ...data,
           products: result,
           loading: false,
-          error: null,
         });
       } catch (error) {
         setData({
-          products: [],
+          ...data,
           loading: false,
           error: error instanceof Error ? error.message : 'An error occurred',
         });
