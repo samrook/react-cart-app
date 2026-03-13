@@ -1,19 +1,10 @@
 import { BrowserRouter as Router, Routes, Route, Link, useParams, redirect } from 'react-router-dom';
-import type { CartState } from './CartProvider';
-import ProductListPage from '../pages/ProductListPage';
-import ProductDetailsPage from '../pages/ProductDetailsPage';
-import CartPage from '../pages/CartPage';
-import CartItem from './CartItem';
+import { useCartContext } from '../providers';
+import { CartPage, ProductDetailsPage, ProductListPage } from '../pages';
 import '../App.css';
 
-interface AppWithCartProps {
-  context: {
-    state: CartState;
-    dispatch: React.Dispatch<any>;
-  };
-}
-
-export function AppWithCart({ context }: AppWithCartProps) {
+export function AppWithCart() {
+  const { state: cartState } = useCartContext();
   const { id } = useParams();
 
   return (
@@ -42,9 +33,9 @@ export function AppWithCart({ context }: AppWithCartProps) {
                     <path d="M1 1h4l2.68 13.32a1 1 0 0 0 2 .02V11z"></path>
                   </svg>
                 </div>
-                {context.state.totalItems > 0 && (
+                {cartState.totalItems > 0 && (
                   <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
-                    {context.state.totalItems}
+                    {cartState.totalItems}
                   </span>
                 )}
               </Link>

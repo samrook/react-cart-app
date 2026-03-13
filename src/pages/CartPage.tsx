@@ -1,12 +1,9 @@
-import { useState } from 'react';
-import { useContext } from 'react';
-import CartProvider, { type CartState } from '../components/CartProvider';
-import CartItem from '../components/CartItem';
-import type { Product } from '../types';
-
+import { useState, type JSX } from 'react';
+import { CartItem } from '../components';
+import { useCartContext } from '../providers';
 
 function CartPage(): JSX.Element {
-  const { state, dispatch } = useContext(CartProvider);
+  const { state, dispatch } = useCartContext();
 
   // Local state for quantity changes (simpler approach without context)
   const [localQuantities, setLocalQuantities] = useState<Record<string, number>>({});
@@ -41,11 +38,11 @@ function CartPage(): JSX.Element {
       ) : (
         <div className="max-w-3xl mx-auto">
           <div className="space-y-4 mb-8">
-            {state.items.map((product) => (
+            {state.items.map((item) => (
               <CartItem
-                key={product.id}
-                product={product}
-                quantity={localQuantities[product.id] || 1}
+                key={item.id}
+                product={item.product}
+                quantity={localQuantities[item.id] || 1}
                 onQuantityChange={handleQuantityChange}
               />
             ))}

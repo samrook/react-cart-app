@@ -1,5 +1,4 @@
-export { CartProvider } from './CartProvider';
-export type { CartState, CartAction } from './CartProvider';
-export type { Product, CartItem } from '../types';
-export { ProductCard } from './ProductCard';
+export type { CartAction } from '../providers/CartProvider';
 export { AppWithCart } from './AppWithCart';
+export { CartItem } from './CartItem';
+export { ProductCard } from './ProductCard';

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 import type { Product } from '../types';
 import './ProductCard.css';
 import { Link } from 'react-router-dom';

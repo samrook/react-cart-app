@@ -1,5 +1,5 @@
-import { createContext, useReducer } from 'react';
-import type { CartItem, Product } from '../types';
+import { createContext, useContext, useReducer, type JSX } from 'react';
+import type { CartItem } from '../types';
 
 export interface CartState {
   items: CartItem[];
@@ -7,15 +7,23 @@ export interface CartState {
   totalPrice: number;
 }
 
+const CartContext = createContext<{
+  state: CartState;
+  dispatch: React.Dispatch<any>;
+}>({} as any);
+
+export function useCartContext() {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error('useAppWithCartContext must be used within AppWithCartProvider');
+  }
+  return context;
+}
+
 export type CartAction =
   | { type: 'ADD_ITEM'; payload: { productId: string; quantity: number } }
   | { type: 'REMOVE_ITEM'; payload: { productId: string } }
   | { type: 'UPDATE_QUANTITY'; payload: { productId: string; newQuantity: number } };
-
-const CartContext = createContext<{
-  state: CartState;
-  dispatch: React.Dispatch<CartAction>;
-}>({} as any);
 
 function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
@@ -77,9 +85,9 @@ export function CartProvider({ children }: { children: JSX.Element }) {
   });
 
   return (
-    <CartContext.Provider value={{ state, dispatch }}>
+    <CartContext value={{ state, dispatch }}>
       {children}
-    </CartContext.Provider>
+    </CartContext>
   );
 }
 

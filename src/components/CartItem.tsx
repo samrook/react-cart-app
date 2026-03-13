@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import type { Product } from '../types';
 
 interface CartItemProps {
@@ -6,7 +7,7 @@ interface CartItemProps {
   onQuantityChange: (productId: string, newQuantity: number) => void;
 }
 
-function CartItem({ product, quantity, onQuantityChange }: CartItemProps): JSX.Element {
+export function CartItem({ product, quantity, onQuantityChange }: CartItemProps): JSX.Element {
   return (
     <div className="flex items-center gap-4 p-4 border rounded-lg bg-gray-50">
       <img
